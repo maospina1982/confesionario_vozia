@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>vozia · suelta lo que cargas</title>
+<meta name="description" content="Un lugar para soltar lo que cargas. Nada se guarda." />
+<meta name="theme-color" content="#f3f3f1" id="theme-color-meta" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* Paleta — siete tonos fijos */
+    --c-crema: #f3f3f1;
+    --c-petroleo: #203e3c;
+    --c-petroleo-oscuro: #121918;
+    --c-petroleo-claro: #4f6664;
+    --c-crema-claro: #fefef1;
+    --c-gris-tibio: #667a78;
+    --c-gris-tibio-claro: #adb7b5;
+
+    /* Escala tipográfica — móvil (base) */
+    --t-hero: 32px;
+    --t-frase: 22px;
+    --t-accion: 24px;
+    --t-subtitulo: 18px;
+    --t-body: 15px;
+    --t-caption: 13px;
+    --t-micro: 11px;
+
+    /* Espaciado */
+    --s-1: 4px;   --s-2: 8px;   --s-3: 12px;
+    --s-4: 16px;  --s-5: 24px;  --s-6: 32px;
+    --s-7: 48px;  --s-8: 64px;  --s-9: 80px;
+    --s-10: 96px; --s-11: 128px;
+
+    --circulo: 160px;
+  }
+  @media (min-width: 768px) {
+    :root {
+      --t-hero: 48px; --t-frase: 28px; --t-accion: 28px;
+      --t-subtitulo: 20px; --t-body: 16px; --t-caption: 14px; --t-micro: 12px;
+      --circulo: 200px;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background: var(--c-petroleo);
+  }
+  #root { min-height: 100dvh; }
+
+  /* ===== escenario / capa de color ===== */
+  .stage {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--c-crema);
+    transition: background-color 800ms ease-in-out;
+  }
+  .stage.s-arrival, .stage.s-muro, .stage.s-denied, .stage.s-unsupported { background-color: var(--c-crema); }
+  .stage.s-listening { background-color: var(--c-petroleo); animation: vozia-respiracion 4.5s ease-in-out infinite; }
+  .stage.s-ritual    { background-color: var(--c-petroleo); animation: vozia-respiracion 4.5s ease-in-out infinite; }
+  .stage.s-reception, .stage.s-crisis, .stage.s-fallback {
+    background-color: var(--c-petroleo);
+    background-image: linear-gradient(170deg, var(--c-petroleo) 0%, #2d4a48 55%, var(--c-petroleo-claro) 100%);
+  }
+
+  @keyframes vozia-respiracion {
+    0%, 100% { background-color: var(--c-petroleo); }
+    50%      { background-color: var(--c-petroleo-oscuro); }
+  }
+
+  /* ===== container ===== */
+  .vozia-container {
+    position: relative; z-index: 2;
+    max-width: 520px;
+    margin: 0 auto;
+    padding-left: 24px; padding-right: 24px;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column;
+  }
+  @media (min-width: 768px) { .vozia-container { max-width: 600px; padding-left: 40px; padding-right: 40px; } }
+
+  /* entrada entre estados — settle por transform (la opacidad nunca queda en 0,
+     así el contenido jamás se congela invisible en una pestaña en segundo plano).
+     El cambio de color de fondo (800ms) acompaña la transición de estado. */
+  .fade { animation: vozia-settle 600ms ease-in-out; }
+  @keyframes vozia-settle { from { transform: translateY(8px); } to { transform: translateY(0); } }
+
+  /* ===== escala tipográfica ===== */
+  .t-hero      { font-size: var(--t-hero); font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; margin: 0; }
+  /* hero y subtítulo de la llegada en una sola línea (se reescalan para caber) */
+  .t-hero.una-linea { white-space: nowrap; font-size: clamp(23px, 7.7vw, 48px); }
+  .t-subtitulo.una-linea { white-space: nowrap; font-size: clamp(14px, 4.5vw, 20px); }
+  .t-frase     { font-size: var(--t-frase); font-weight: 500; line-height: 1.5; letter-spacing: -0.005em; margin: 0; white-space: pre-line; }
+  /* frase de recepción: íntima en móvil; en desktop la pantalla de recepción
+     ensancha su contenedor para que cada línea redactada del banco (3–5) quepa
+     en un solo renglón y no se "corte" en demasiadas líneas. */
+  .frase-recv { max-width: 42ch; }
+  @media (min-width: 768px) {
+    .frase-recv { max-width: 100%; }
+    .vozia-container.recv-wide { max-width: min(94vw, 1300px); }
+  }
+  .t-accion    { font-size: var(--t-accion); font-weight: 500; line-height: 1; letter-spacing: 0; margin: 0; }
+  .t-subtitulo { font-size: var(--t-subtitulo); font-weight: 400; line-height: 1.4; margin: 0; }
+  .t-body      { font-size: var(--t-body); font-weight: 400; line-height: 1.6; margin: 0; }
+  .t-caption   { font-size: var(--t-caption); font-weight: 400; line-height: 1.5; letter-spacing: 0.01em; margin: 0; }
+  .t-micro     { font-size: var(--t-micro); font-weight: 400; line-height: 1.5; letter-spacing: 0.02em; margin: 0; white-space: pre-line; }
+
+  /* ===== el círculo ===== */
+  .circulo {
+    width: var(--circulo); height: var(--circulo);
+    border-radius: 50%;
+    background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid currentColor;
+    cursor: pointer;
+    padding: 0;
+    color: inherit;
+    font-family: inherit;
+    transition: opacity 300ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (min-width: 768px) { .circulo { border-width: 1.5px; } }
+  .circulo:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
+  .circulo-respira { animation: vozia-pulso-suave 2s ease-in-out infinite; }
+  .circulo-late { animation: vozia-latido 1.4s ease-in-out infinite; }
+
+  @keyframes vozia-pulso-suave { 0%,100% { opacity: 0.85; } 50% { opacity: 1; } }
+  @keyframes vozia-latido {
+    0%,100% { transform: scale(1); }
+    25% { transform: scale(1.03); }
+    50% { transform: scale(1); }
+    75% { transform: scale(1.02); }
+  }
+
+  /* ondas + punto orbitante (estado 2) */
+  .escucha-orb {
+    position: relative;
+    width: var(--circulo); height: var(--circulo);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .onda {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    border: 1px solid var(--c-crema-claro);
+    opacity: 0;
+    animation: vozia-onda 3s ease-out infinite;
+    pointer-events: none;
+  }
+  .onda-2 { animation-delay: 1s; }
+  .onda-3 { animation-delay: 2s; }
+  @keyframes vozia-onda {
+    0%   { transform: scale(1);   opacity: 0.55; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+  .orbita {
+    position: absolute;
+    width: calc(var(--circulo) * 1.5);
+    height: calc(var(--circulo) * 1.5);
+    animation: vozia-orbita 8s linear infinite;
+    pointer-events: none;
+  }
+  .orbita .punto {
+    position: absolute; top: -2px; left: 50%;
+    width: 4px; height: 4px; margin-left: -2px;
+    border-radius: 50%;
+    background: var(--c-crema-claro);
+    box-shadow: 0 0 8px 1px rgba(254,254,241,0.6);
+  }
+  @keyframes vozia-orbita { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* ===== botón "Hablar otra vez" ===== */
+  .btn-secundario {
+    font-family: inherit;
+    font-size: var(--t-body); font-weight: 400; line-height: 1.6;
+    color: var(--c-crema-claro);
+    background: transparent;
+    border: 1px solid var(--c-crema-claro);
+    border-radius: 4px;
+    padding: 14px 28px;
+    cursor: pointer;
+    transition: background-color 300ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (min-width: 768px) { .btn-secundario { padding: 16px 32px; } }
+  .btn-secundario:hover { background: rgba(254,254,241,0.05); }
+  .btn-secundario:focus-visible { outline: 2px solid var(--c-crema-claro); outline-offset: 3px; }
+
+  /* ===== logo ===== */
+  .logo-vozia { display: block; height: 18px; width: auto; }
+  @media (min-width: 768px) { .logo-vozia { height: 20px; } }
+  .logo-vozia path, .logo-vozia rect, .logo-vozia circle { fill: currentColor; }
+
+  /* ===== crisis ===== */
+  .crisis-num {
+    font-size: calc(var(--t-frase) * 2);
+    font-weight: 500; line-height: 1.1; letter-spacing: -0.01em;
+    color: var(--c-crema-claro);
+    text-decoration: none; display: inline-block;
+  }
+  .crisis-num:focus-visible { outline: 2px solid var(--c-crema-claro); outline-offset: 4px; }
+
+  /* aviso bajo el círculo */
+  .aviso { color: var(--c-gris-tibio-claro); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage.s-listening, .stage.s-ritual, .circulo-respira, .circulo-late, .onda, .orbita { animation: none !important; }
+    .ritual-linea { animation: none !important; opacity: 1 !important; filter: none !important; }
+  }
+
+  /* ===== Estado 3 — ritual: "Respira." enfoca, luego "Aquí se queda." ===== */
+  .ritual-text {
+    display: flex; flex-direction: column; align-items: center;
+    gap: clamp(8px, 1.8vw, 18px);
+    text-align: center;
+  }
+  .ritual-linea {
+    font-weight: 500; line-height: 1.12; letter-spacing: -0.015em;
+    color: var(--c-crema-claro);
+    font-size: clamp(36px, 9.5vw, 68px);
+    opacity: 0; filter: blur(18px);
+    animation: vozia-enfoque 1100ms cubic-bezier(.2,.6,.2,1) forwards;
+    will-change: opacity, filter;
+  }
+  .ritual-linea.l1 { animation-delay: 200ms; }
+  .ritual-linea.l2 { animation-delay: 1250ms; }
+  @keyframes vozia-enfoque {
+    0%   { opacity: 0; filter: blur(18px); transform: translateY(6px); }
+    100% { opacity: 1; filter: blur(0);   transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script src="data/phrases.js"></script>
+<script type="text/babel" src="app.jsx"></script>
+</body>
+</html>
