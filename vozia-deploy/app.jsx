@@ -74,7 +74,7 @@ function LogoVozia() {
 
 }
 
-const CREENCIA = "Esto no es terapia, no es coaching, no es consejo.\nEs solo un lugar para soltar lo que no has dicho.\nPorque a veces lo que pesa se va al nombrarlo.";
+const CREENCIA = "Esto no es terapia, no es coaching, no es consejo. Es solo un lugar para soltar lo que no has dicho. Porque a veces lo que pesa se va al nombrarlo.";
 const MIN_MS = 5000,INICIAL_SILENCIO_MS = 15000,POST_SILENCIO_MS = 15000,MAX_MS = 120000;
 const VOICE_THRESH = 0.015;
 
@@ -115,6 +115,20 @@ function App() {
         }
       });
     }, 2600);
+    return () => clearTimeout(id);
+  }, [screen]);
+
+  // red de seguridad de la frase de recepción (mismo motivo: el enfoque no debe
+  // dejar la frase invisible si la pestaña está en segundo plano).
+  useEffect(() => {
+    if (screen !== "reception" && screen !== "fallback") return;
+    const id = setTimeout(() => {
+      document.querySelectorAll(".frase-enfoque").forEach((el) => {
+        if (parseFloat(getComputedStyle(el).opacity) < 0.9) {
+          el.style.animation = "none"; el.style.opacity = "1"; el.style.filter = "none"; el.style.transform = "none";
+        }
+      });
+    }, 1700);
     return () => clearTimeout(id);
   }, [screen]);
 
@@ -250,7 +264,7 @@ function App() {
               <p className="t-caption" style={{ color: "var(--c-petroleo)" }}>{headerStr}</p>
             </header>
 
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: "var(--s-10)" }}>
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "var(--s-7) 0" }}>
               <h1 className="t-hero una-linea" style={{ color: "var(--c-petroleo)", textAlign: "center" }}>Suelta lo que pesa hoy</h1>
               <p className="t-subtitulo una-linea" style={{ color: "var(--c-petroleo)", textAlign: "center", marginTop: "var(--s-5)", opacity: 0.85 }}>
                 Aquí nadie te juzga. Nada se guarda.
@@ -269,10 +283,8 @@ function App() {
               </div>
             </div>
 
-            <div style={{ flex: 1, minHeight: "var(--s-9)" }}></div>
-
             <footer style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingBottom: "var(--s-6)" }}>
-              <p className="t-micro" style={{ color: "var(--c-gris-tibio-claro)", textAlign: "center" }}>{CREENCIA}</p>
+              <p className="t-micro creencia" style={{ color: "var(--c-gris-tibio-claro)", textAlign: "center" }}>{CREENCIA}</p>
               <div style={{ marginTop: "var(--s-6)", color: "var(--c-gris-tibio-claro)" }}><LogoVozia /></div>
             </footer>
           </React.Fragment>
@@ -284,14 +296,13 @@ function App() {
             <header style={{ paddingTop: "var(--s-7)" }}>
               <p className="t-caption" style={{ color: "var(--c-petroleo)" }}>{headerStr}</p>
             </header>
-            <div style={{ marginTop: "var(--s-11)", display: "flex", justifyContent: "center" }}>
-              <p className="t-frase" style={{ color: "var(--c-petroleo)", textAlign: "center", maxWidth: "20ch" }}>
+            <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "var(--s-7) 0" }}>
+              <p className="t-frase muro-frase" style={{ color: "var(--c-petroleo)", textAlign: "center" }}>
                 {"Aquí ya se recibió mucho peso por hoy.\nMañana estaremos de nuevo."}
               </p>
             </div>
-            <div style={{ flex: 1, minHeight: "var(--s-9)" }}></div>
             <footer style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingBottom: "var(--s-6)" }}>
-              <p className="t-micro" style={{ color: "var(--c-gris-tibio-claro)", textAlign: "center" }}>{CREENCIA}</p>
+              <p className="t-micro creencia" style={{ color: "var(--c-gris-tibio-claro)", textAlign: "center" }}>{CREENCIA}</p>
               <div style={{ marginTop: "var(--s-6)", color: "var(--c-gris-tibio-claro)" }}><LogoVozia /></div>
             </footer>
           </React.Fragment>
@@ -334,13 +345,10 @@ function App() {
             <div style={{ paddingTop: "var(--s-8)" }}>
               <p className="t-caption" style={{ color: "var(--c-crema-claro)", textAlign: "center" }}>{recvDate}</p>
             </div>
-            <div style={{ marginTop: "var(--s-10)", marginBottom: "var(--s-10)", display: "flex", justifyContent: "center" }}>
-              <p className="t-frase frase-recv" style={{ color: "var(--c-crema-claro)", textAlign: "center" }}>{phrase}</p>
-            </div>
-            <div style={{ display: "flex", justifyContent: "center" }}>
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "var(--s-9)", padding: "var(--s-7) 0" }}>
+              <p className="t-frase frase-recv frase-enfoque" style={{ color: "var(--c-crema-claro)", textAlign: "center" }}>{phrase}</p>
               <button className="btn-secundario" onClick={reiniciar} aria-label="Hablar otra vez">Hablar otra vez</button>
             </div>
-            <div style={{ flex: 1, minHeight: "var(--s-9)" }}></div>
             <footer style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingBottom: "var(--s-7)" }}>
               <p className="t-caption" style={{ color: "var(--c-gris-tibio)", textAlign: "center", whiteSpace: "pre-line" }}>{datoComunidad()}</p>
               <div style={{ marginTop: "var(--s-6)", color: "var(--c-gris-tibio)" }}><LogoVozia /></div>
@@ -354,13 +362,10 @@ function App() {
             <div style={{ paddingTop: "var(--s-8)" }}>
               <p className="t-caption" style={{ color: "var(--c-crema-claro)", textAlign: "center" }}>{recvDate}</p>
             </div>
-            <div style={{ marginTop: "var(--s-10)", marginBottom: "var(--s-10)", display: "flex", justifyContent: "center" }}>
-              <p className="t-frase frase-recv" style={{ color: "var(--c-crema-claro)", textAlign: "center" }}>{window.VOZIA_FALLBACK}</p>
-            </div>
-            <div style={{ display: "flex", justifyContent: "center" }}>
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "var(--s-9)", padding: "var(--s-7) 0" }}>
+              <p className="t-frase frase-recv frase-enfoque" style={{ color: "var(--c-crema-claro)", textAlign: "center" }}>{window.VOZIA_FALLBACK}</p>
               <button className="btn-secundario" onClick={reiniciar} aria-label="Hablar otra vez">Hablar otra vez</button>
             </div>
-            <div style={{ flex: 1, minHeight: "var(--s-9)" }}></div>
             <footer style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingBottom: "var(--s-7)" }}>
               <p className="t-caption" style={{ color: "var(--c-gris-tibio)", textAlign: "center", whiteSpace: "pre-line" }}>{datoComunidad()}</p>
               <div style={{ marginTop: "var(--s-6)", color: "var(--c-gris-tibio)" }}><LogoVozia /></div>
